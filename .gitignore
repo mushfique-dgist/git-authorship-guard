@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+evidence/
+PLAN.md
+REPORT.md
+.DS_Store
+Thumbs.db

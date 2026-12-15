@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#1C1917"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" stroke="#B45309" stroke-opacity="0.6" stroke-width="1.5"/>
+  <!-- Shield contour -->
+  <path d="M64 24L96 36V62C96 82.5 82.5 97.8 64 104C45.5 97.8 32 82.5 32 62V36L64 24Z" fill="#292524" stroke="#D97706" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Git commit node & filtered trailer line -->
+  <circle cx="52" cy="54" r="5" fill="#F59E0B"/>
+  <circle cx="52" cy="76" r="5" stroke="#F59E0B" stroke-width="2.5"/>
+  <line x1="52" y1="59" x2="52" y2="71" stroke="#F59E0B" stroke-width="2.5"/>
+  <line x1="65" y1="54" x2="82" y2="54" stroke="#E7E5E4" stroke-width="3" stroke-linecap="round"/>
+  <line x1="65" y1="76" x2="82" y2="76" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+</svg>

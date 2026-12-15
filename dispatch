@@ -1,0 +1,47 @@
+#!/bin/sh
+set -u
+
+runtime=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+hook=$1
+shift
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || \
+    common=${GIT_COMMON_DIR:-${GIT_DIR:-}}
+[ -n "$common" ] || { echo "authorship-guard: cannot locate native hooks" >&2; exit 1; }
+native="$common/hooks/$hook"
+
+sanitize() {
+    message=$1
+    [ -f "$message" ] || { echo "authorship-guard: missing commit message" >&2; return 1; }
+    policy=$(cat "$runtime/policy") || return 1
+    case "$policy" in all|known-ai) ;; *) echo "authorship-guard: invalid policy" >&2; return 1 ;; esac
+    temporary=$(mktemp "$message.authorship-guard.XXXXXX") || return 1
+    trap 'rm -f -- "$temporary"' EXIT
+    trap 'exit 1' HUP INT TERM
+    cp -p -- "$message" "$temporary" || return 1
+    LC_ALL=C awk -v BINMODE=3 -v policy="$policy" \
+        -v registry="$runtime/known-ai-emails" -f "$runtime/filter.awk" \
+        "$message" > "$temporary" || return 1
+    if ! cmp -s -- "$message" "$temporary"; then
+        mv -f -- "$temporary" "$message" || return 1
+    fi
+    rm -f -- "$temporary" || return 1
+    trap - EXIT HUP INT TERM
+}
+
+case "$hook" in
+    prepare-commit-msg|commit-msg|applypatch-msg)
+        [ "$#" -gt 0 ] || exit 1
+        sanitize "$1" || exit 1
+        status=0
+        if [ -x "$native" ]; then
+            "$native" "$@" || status=$?
+        fi
+        sanitize "$1" || exit 1
+        exit "$status"
+        ;;
+    *)
+        if [ -x "$native" ]; then
+            exec "$native" "$@"
+        fi
+        ;;
+esac
