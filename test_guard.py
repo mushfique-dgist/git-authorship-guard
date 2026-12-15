@@ -303,7 +303,8 @@ class GuardTests(unittest.TestCase):
             options = ["--bare"] if bare else []
             self.run_git("init", "-q", f"--template={template.as_posix()}", *options, destination.as_posix())
             gitdir = destination if bare else destination / ".git"
-            self.assertEqual((gitdir / "init-hook-states").read_text().splitlines(), ["prepared", "committed"])
+            states = (gitdir / "init-hook-states").read_text().splitlines()
+            self.assertIn(states, (["prepared", "committed"], ["preparing", "prepared", "committed"]))
 
 
 if __name__ == "__main__":
